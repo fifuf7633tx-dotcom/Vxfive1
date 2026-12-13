@@ -1,0 +1,21 @@
+name: Download video
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Video URL'
+        required: true
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -U yt-dlp
+      - run: yt-dlp -f "best[height<=720]/best" -o "downloads/%(title)s.%(ext)s" "${{ github.event.inputs.url }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: downloads/*
+          retention-days: 7
